@@ -1,0 +1,18 @@
+---
+title: "Brider Hastings"
+image: IMG_9172new.png
+about:
+  template: jolla
+  links:
+    - icon: linkedin
+      text: LinkedIn
+      href: https://www.linkedin.com/in/bridger-hastings-101ab73a5/
+    - icon: github
+      text: GitHub
+      href: https://github.com/INEG2214/22104-s26-as01-BridgerHastings
+    - icon: envelope
+      text: Email
+      href: mailto:bridgerh@uark.edu
+---
+
+Hello, I’m Bridger Hastings, an Industrial Engineering and German Arts student at the University of Arkansas. This sites purpose is to showcase a few of my current projects and achievments. ---

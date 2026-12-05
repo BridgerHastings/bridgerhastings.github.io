@@ -1,0 +1,53 @@
+---
+title: "Data Visualization Team Project (INEG 21003-001 2026)"
+author: "Bridger Hastings, Ella Horn, Ali Garst, and Michael Schultz"
+date: "2026-04-04"
+categories: [Data, Powerpoint, code]
+image: "Cover Photo.jpeg"
+---
+
+During the Spring Semester of 2026, I completed a Data Visualization project for INEG 21003 alongside Ella Horn, Ali Garst, and Michael Schultz, where we focused on analyzing the "Teen Phone Addiction" data set from Kaggle to explore how screen-time behaviors relate to academic and mental-health outcomes. After selecting the topic based on shared interest, we cleaned and formatted the data set in Excel and developed four questions that each used different variables and supported a required chart type. For each question, we performed the necessary analysis in Excel, designed assertion-evidence slides summarizing our findings, and built identical e-portfolio pages describing our data set, methods, visuals, and results while following the teamwork and ethical expectations outlined in the course.
+
+Below is the raw data set, collected from a simulation, that contains over 3000 data points:
+
+![](Excel Image 1.jpeg)
+
+![](Excel Image 2.jpeg)
+
+We used this data to create a time-series plot using school grade as the time variable to evaluate whether increases in screen time predict GPA declines across age groups, a scatter plot examining the relationship between daily usage and anxiety levels, a bar chart showing how phone-addiction levels relate to average sleep hours, and a histogram illustrating how depression levels vary across different amounts of screen time.
+
+## Time Series Plot:
+
+Excessive screen time in youth is associated with reduced cognitive ability, which led us to wonder if increased screen time would show up in the form of lower grades in school. This led us to the question for this graph: “Does an increase in screen time predict declines in grades, and does this relationship vary across age groups?”
+
+To answer this question, we created two new columns from our data set. One column categorized screen time into ranges of hours, such as 0–2, 2–4, and 4–6 hours. The other column categorized education level, such as junior high, freshman, and sophomore. We then created a pivot table using these two categories to show the relationship between screen time and GPA. After analyzing the data, we concluded that screen time does not appear to predict a decline in GPA across education levels.
+
+
+![](Slide 1.jpeg)
+
+## Scatter Plot:
+
+To answer the question “Does phone usage affect anxiety?”, we used each student’s average daily phone usage in hours and their reported anxiety level on a scale of 1–10, with 10 representing the highest anxiety level. Anxiety is a common issue among students, and because mental health awareness has increased in recent years, we wanted to see whether more screen time through phone usage might be linked to higher self-reported anxiety levels.
+
+To explore this relationship, we created a new tab in Excel with the copied columns for anxiety level and phone usage. We verified that the data were formatted as numerical values and then created a scatter plot. We placed phone usage on the x-axis because it was the independent variable, and reported anxiety level on the y-axis. We also removed unnecessary gridlines and adjusted the marker style to make the pattern easier to interpret. The points were spread throughout the chart without forming a clear upward or downward trend, indicating that there is no strong or consistent relationship between phone usage and anxiety levels in this sample.
+
+
+
+![](Slide 2.jpeg)
+
+## Bar Chart:
+
+Many people in our generation, and the generations that follow, have grown up with almost unlimited access to screen time. Because sleep is important for a developing mind, we wanted to understand whether access to screens through cell phones was related to hours of sleep.
+
+To find the relationship between phone addiction level and hours of sleep, we used a pivot table to summarize the data. We grouped phone addiction levels into ranges, such as 3–4, 4–5, and 5–6, and calculated the average number of hours slept for each group. After creating the pivot table, we made a bar chart to visually represent the trend. The graph displays how average hours of sleep change as phone addiction levels increase. From the chart, higher phone addiction levels are associated with fewer hours of sleep, showing a negative relationship between the two variables.
+
+
+![](Slide 3.jpeg)
+
+## Histogram:
+
+The question of whether depression is related to screen time is relevant because screen time and depression levels have become major concerns for many students. Since depression level is one numerical measurement, a histogram was a logical graph to create.
+
+In Excel, we copied the depression level data, which ranged from 1–10 for each student, onto a new sheet. We then inserted a histogram from the recommended charts. From there, we formatted the chart by removing gridlines, borders, and titles, and adjusted the appearance of the bars. Because our data only included integers, we adjusted the bin width to 1 so that each bin represented one of the 10 possible student responses. After completing the chart, we noticed that the data had a relatively even distribution. The x-axis shows self-reported depression level, and the y-axis shows the number of students ages 13–19.
+
+![](Slide 4.jpg)

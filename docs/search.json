@@ -1,0 +1,149 @@
+[
+  {
+    "objectID": "posts/pipeline-network-design/index.html",
+    "href": "posts/pipeline-network-design/index.html",
+    "title": "Crude Oil Pipeline Network Design (INEG 26103 Operations Research, Fall 2026)",
+    "section": "",
+    "text": "For the INEG 26103 Operations Research final project, Ella Horn and I designed a new crude oil pipeline network for three inland refineries in Central Europe: PCK Schwedt and TotalEnergies Leuna in Germany, and Slovnaft in Bratislava, Slovakia. All three ran mostly on Russian crude from the Druzhba pipeline until 2022. We built an optimization model that finds the cheapest network to bring crude to them from four sea ports instead: Wilhelmshaven, Rostock, Gdańsk and Trieste."
+  },
+  {
+    "objectID": "posts/pipeline-network-design/index.html#the-problem",
+    "href": "posts/pipeline-network-design/index.html#the-problem",
+    "title": "Crude Oil Pipeline Network Design (INEG 26103 Operations Research, Fall 2026)",
+    "section": "The Problem",
+    "text": "The Problem\nThe three refineries need 29.0 million tonnes (Mt) of crude per year in total. The four ports can spare 36.6 Mt per year between them, but no single port can spare more than 10 Mt. Schwedt (11.6 Mt) and Leuna (11.4 Mt) each need more than that, so each must be supplied from at least two ports.\nPipe could only be laid along 42 candidate corridors (7,839 km in total) that meet at 18 junction cities, and each corridor could get one pipe of 18, 28, 36 or 40 inches. The model had to decide which corridors to build, what size each pipe should be, and how much crude each port should send.\n\n\n\nCandidate network: 4 ports (blue squares), 3 refineries (red diamonds), 18 junction cities and 42 corridors. Line colour shows terrain, and the numbers are lengths in km.\n\n\nThe best design is not obvious, for three reasons:\n\nEconomies of scale. A 40 inch pipe costs about 2.2 times as much as an 18 inch pipe but carries about 5.4 times as much crude. That favours shared trunk lines, but a shared trunk is usually longer than two direct lines.\nPort capacity. No port can supply Schwedt or Leuna on its own.\nTerrain. Trieste is the closest port to Bratislava, but its route crosses the Alps, where building costs up to twice as much per kilometre."
+  },
+  {
+    "objectID": "posts/pipeline-network-design/index.html#the-model",
+    "href": "posts/pipeline-network-design/index.html#the-model",
+    "title": "Crude Oil Pipeline Network Design (INEG 26103 Operations Research, Fall 2026)",
+    "section": "The Model",
+    "text": "The Model\nWe formulated the problem as a minimum cost network flow model with fixed charge (binary) build decisions. Ports are supply nodes, refineries are demand nodes and junction cities are transshipment nodes. The objective minimizes total construction cost:\n\\[\\min z = \\sum_{(i,j)\\in E}\\sum_{k\\in K} c_{ijk}\\, y_{ijk}\\]\nwhere \\(y_{ijk} = 1\\) if corridor \\((i,j)\\) is built with pipe size \\(k\\). The constraints keep each port within its spare capacity, deliver exactly each refinery’s demand, balance flow at every junction, and limit the flow in each corridor to the capacity of the pipe built there (no pipe means no flow). The build cost is \\(c_{ijk} = 0.070 \\times D_k \\times \\tau_{ij} \\times l_{ij}\\) M€, which is diameter × terrain factor × length.\nPipe capacities and costs came from real European pipelines of each size, such as the Adria Wien Pipeline (18 in) and the Transalpine Pipeline (40 in). The cost of €70,000 per inch per km falls between two recent German pipelines, OPAL and EUGAL. We wrote the model in AMPL and solved all 12 models in the study to proven optimality with CPLEX 22.2 in Google Colab. The base model has 168 binary variables, 84 flow variables and 109 constraints."
+  },
+  {
+    "objectID": "posts/pipeline-network-design/index.html#results",
+    "href": "posts/pipeline-network-design/index.html#results",
+    "title": "Crude Oil Pipeline Network Design (INEG 26103 Operations Research, Fall 2026)",
+    "section": "Results",
+    "text": "Results\nThe cheapest network costs 2,520 M€ and builds 11 pipes, all 18 inches, 1,801 km in total. No single flow exceeds the 8.0 Mt/yr an 18 inch pipe carries. The ports that feed Schwedt also lie in different directions, so merging them into one large trunk would need a long detour.\n\n\n\nOptimal base case network (2,520 M€). Schwedt is fed from Rostock and Gdańsk and passes crude on to Leuna through Berlin. Bratislava is fed from Trieste.\n\n\nWe then tested how sensitive the design is to our assumptions:\n\n\n\nTest\nCost (M€)\nChange from base\nNetwork\n\n\n\n\nBase case\n2,520\n\n11 pipes, all 18 in\n\n\nDedicated lines (no sharing)\n2,639\n+4.7%\nDifferent\n\n\nLow build cost (0.55×)\n1,386\n−45%\nSame\n\n\nHigh build cost (1.55×)\n3,907\n+55%\nSame\n\n\nGdańsk expansion delayed\n3,548\n+41%\nDifferent\n\n\nTerrain effect halved / 1.5×\n2,395 / 2,646\n±5%\nSame\n\n\n\n\nSharing pipes between refineries saves 119 M€ compared with giving each refinery its own lines.\nThe design does not change when cost or terrain change. The most important assumption is Gdańsk’s capacity: if its new berth is delayed, cost rises 41%."
+  },
+  {
+    "objectID": "posts/pipeline-network-design/index.html#extension-surviving-a-port-shutdown",
+    "href": "posts/pipeline-network-design/index.html#extension-surviving-a-port-shutdown",
+    "title": "Crude Oil Pipeline Network Design (INEG 26103 Operations Research, Fall 2026)",
+    "section": "Extension: Surviving a Port Shutdown",
+    "text": "Extension: Surviving a Port Shutdown\nIn the base network, Bratislava is connected only to Trieste, so a strike, accident or storm there would cut it off completely. We extended the model so that one set of pipes, built once, must still carry a workable flow in every situation: all ports open, or any one port closed. Each situation gets its own flow variables. Closing a port leaves at most 28.0 Mt/yr against 29.0 Mt/yr of demand, so every refinery gets the same share (91.7% to 96.6% of its demand).\n\n\n\nDesigns that cover each port closure, and the fully resilient network (f). Orange lines are 28 inch pipes.\n\n\nThe fully resilient network costs 4,593 M€, 82% more than the base case but only 250 M€ more than covering a Rostock closure alone. It joins the two separate systems of the base case into one network, so every refinery is connected to all four ports. A Vienna to Leuna route lets crude flow north or south, depending on which port is closed."
+  },
+  {
+    "objectID": "posts/pipeline-network-design/index.html#key-takeaways",
+    "href": "posts/pipeline-network-design/index.html#key-takeaways",
+    "title": "Crude Oil Pipeline Network Design (INEG 26103 Operations Research, Fall 2026)",
+    "section": "Key Takeaways",
+    "text": "Key Takeaways\n\nThe cheapest network costs 2,520 M€ and uses only 18 inch pipes, because no single flow needs more.\nSharing pipes saves 119 M€ over dedicated lines, and the design holds when cost or terrain changes.\nGdańsk capacity matters most. A delayed expansion raises cost 41%.\nFull protection against any one port closure costs 82% more, only 250 M€ above protecting against Rostock alone."
+  },
+  {
+    "objectID": "posts/pipeline-network-design/index.html#references",
+    "href": "posts/pipeline-network-design/index.html#references",
+    "title": "Crude Oil Pipeline Network Design (INEG 26103 Operations Research, Fall 2026)",
+    "section": "References",
+    "text": "References\n\nBrimberg, J., Hansen, P., Lin, K. W., Mladenović, N., & Breton, M. (2003). An oil pipeline design problem. Operations Research, 51(2), 228–239.\nMagnanti, T. L., & Wong, R. T. (1984). Network design and transportation planning. Transportation Science, 18(1), 1–55."
+  },
+  {
+    "objectID": "posts/data-visualization-project/index.html",
+    "href": "posts/data-visualization-project/index.html",
+    "title": "Data Visualization Team Project (INEG 21003-001 2026)",
+    "section": "",
+    "text": "During the Spring Semester of 2026, I completed a Data Visualization project for INEG 21003 alongside Ella Horn, Ali Garst, and Michael Schultz, where we focused on analyzing the “Teen Phone Addiction” data set from Kaggle to explore how screen-time behaviors relate to academic and mental-health outcomes. After selecting the topic based on shared interest, we cleaned and formatted the data set in Excel and developed four questions that each used different variables and supported a required chart type. For each question, we performed the necessary analysis in Excel, designed assertion-evidence slides summarizing our findings, and built identical e-portfolio pages describing our data set, methods, visuals, and results while following the teamwork and ethical expectations outlined in the course.\nBelow is the raw data set, collected from a simulation, that contains over 3000 data points:\nWe used this data to create a time-series plot using school grade as the time variable to evaluate whether increases in screen time predict GPA declines across age groups, a scatter plot examining the relationship between daily usage and anxiety levels, a bar chart showing how phone-addiction levels relate to average sleep hours, and a histogram illustrating how depression levels vary across different amounts of screen time."
+  },
+  {
+    "objectID": "posts/data-visualization-project/index.html#time-series-plot",
+    "href": "posts/data-visualization-project/index.html#time-series-plot",
+    "title": "Data Visualization Team Project (INEG 21003-001 2026)",
+    "section": "Time Series Plot:",
+    "text": "Time Series Plot:\nExcessive screen time in youth is associated with reduced cognitive ability, which led us to wonder if increased screen time would show up in the form of lower grades in school. This led us to the question for this graph: “Does an increase in screen time predict declines in grades, and does this relationship vary across age groups?”\nTo answer this question, we created two new columns from our data set. One column categorized screen time into ranges of hours, such as 0–2, 2–4, and 4–6 hours. The other column categorized education level, such as junior high, freshman, and sophomore. We then created a pivot table using these two categories to show the relationship between screen time and GPA. After analyzing the data, we concluded that screen time does not appear to predict a decline in GPA across education levels."
+  },
+  {
+    "objectID": "posts/data-visualization-project/index.html#scatter-plot",
+    "href": "posts/data-visualization-project/index.html#scatter-plot",
+    "title": "Data Visualization Team Project (INEG 21003-001 2026)",
+    "section": "Scatter Plot:",
+    "text": "Scatter Plot:\nTo answer the question “Does phone usage affect anxiety?”, we used each student’s average daily phone usage in hours and their reported anxiety level on a scale of 1–10, with 10 representing the highest anxiety level. Anxiety is a common issue among students, and because mental health awareness has increased in recent years, we wanted to see whether more screen time through phone usage might be linked to higher self-reported anxiety levels.\nTo explore this relationship, we created a new tab in Excel with the copied columns for anxiety level and phone usage. We verified that the data were formatted as numerical values and then created a scatter plot. We placed phone usage on the x-axis because it was the independent variable, and reported anxiety level on the y-axis. We also removed unnecessary gridlines and adjusted the marker style to make the pattern easier to interpret. The points were spread throughout the chart without forming a clear upward or downward trend, indicating that there is no strong or consistent relationship between phone usage and anxiety levels in this sample."
+  },
+  {
+    "objectID": "posts/data-visualization-project/index.html#bar-chart",
+    "href": "posts/data-visualization-project/index.html#bar-chart",
+    "title": "Data Visualization Team Project (INEG 21003-001 2026)",
+    "section": "Bar Chart:",
+    "text": "Bar Chart:\nMany people in our generation, and the generations that follow, have grown up with almost unlimited access to screen time. Because sleep is important for a developing mind, we wanted to understand whether access to screens through cell phones was related to hours of sleep.\nTo find the relationship between phone addiction level and hours of sleep, we used a pivot table to summarize the data. We grouped phone addiction levels into ranges, such as 3–4, 4–5, and 5–6, and calculated the average number of hours slept for each group. After creating the pivot table, we made a bar chart to visually represent the trend. The graph displays how average hours of sleep change as phone addiction levels increase. From the chart, higher phone addiction levels are associated with fewer hours of sleep, showing a negative relationship between the two variables."
+  },
+  {
+    "objectID": "posts/data-visualization-project/index.html#histogram",
+    "href": "posts/data-visualization-project/index.html#histogram",
+    "title": "Data Visualization Team Project (INEG 21003-001 2026)",
+    "section": "Histogram:",
+    "text": "Histogram:\nThe question of whether depression is related to screen time is relevant because screen time and depression levels have become major concerns for many students. Since depression level is one numerical measurement, a histogram was a logical graph to create.\nIn Excel, we copied the depression level data, which ranged from 1–10 for each student, onto a new sheet. We then inserted a histogram from the recommended charts. From there, we formatted the chart by removing gridlines, borders, and titles, and adjusted the appearance of the bars. Because our data only included integers, we adjusted the bin width to 1 so that each bin represented one of the 10 possible student responses. After completing the chart, we noticed that the data had a relatively even distribution. The x-axis shows self-reported depression level, and the y-axis shows the number of students ages 13–19."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Brider Hastings",
+    "section": "",
+    "text": "Hello, I’m Bridger Hastings, an Industrial Engineering and German Arts student at the University of Arkansas. This sites purpose is to showcase a few of my current projects and achievments. —"
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "About this blog"
+  },
+  {
+    "objectID": "posts/dance-with-the-furies.html",
+    "href": "posts/dance-with-the-furies.html",
+    "title": "Dance With the Furies Analysis",
+    "section": "",
+    "text": "A written analysis of Dance With the Furies focused on themes, historical context, and narrative structure.\nOpen the PDF"
+  },
+  {
+    "objectID": "posts/leipzig-2/index.html",
+    "href": "posts/leipzig-2/index.html",
+    "title": "Leipzig 2.0: Monte Carlo Battle Simulator",
+    "section": "",
+    "text": "Leipzig 2.0 is a Java app that simulates Napoleonic battles. Its main example is the Battle of Leipzig (1813), the “Battle of the Nations.” The combat rules come from the land-warfare system of the strategy game Europa Universalis IV (EU4), which is a published, playtested rule set: every step is a formula with documented constants. The app fights the same battle hundreds or thousands of times (Monte Carlo simulation) to estimate each side’s chance of winning and the casualties to expect."
+  },
+  {
+    "objectID": "posts/leipzig-2/index.html#how-a-battle-is-simulated",
+    "href": "posts/leipzig-2/index.html#how-a-battle-is-simulated",
+    "title": "Leipzig 2.0: Monte Carlo Battle Simulator",
+    "section": "How a Battle Is Simulated",
+    "text": "How a Battle Is Simulated\nA battle is fought day by day in alternating 3-day Fire and Shock phases. At the start of each phase, each side rolls one 0–9 die. That roll is the only random input in the model, so repeating the battle many times shows how much of the result comes from skill (unit quality, generals, technology) and how much comes from luck.\nEach day, every regiment in the front line damages the enemy regiment in front of it, or the nearest one within flanking range. Damage follows the EU4 casualty formula:\n\\[\\text{Base casualties} = 15 + 5 \\times (\\text{die} + \\text{general bonus} + \\text{attacker pips} - \\text{defender pips} - \\text{terrain penalty})\\]\nThis is then scaled by regiment strength, technology, discipline, combat ability and the length of the battle. Regiments leave the battle when their men or morale reach zero, and a side loses when it has no regiments left that can fight. Every value in the model is tied to a cited source (the EU4 and EU5 wikis, plus Wikipedia for the historical armies), and values we chose ourselves are marked as assumptions.\n\n\n\nOne simulated battle, day by day, showing each phase’s dice rolls, losses and morale."
+  },
+  {
+    "objectID": "posts/leipzig-2/index.html#results",
+    "href": "posts/leipzig-2/index.html#results",
+    "title": "Leipzig 2.0: Monte Carlo Battle Simulator",
+    "section": "Results",
+    "text": "Results\nWith 1,000 simulated battles of Leipzig (18–19 October 1813):\n\nThe Coalition wins 99.9% of the time (±0.2%).\nAverage losses are about 68,400 for the Coalition and 57,700 for the French, a casualty ratio of 1.18.\nThe average battle lasts about 37 days of EU4 combat.\nHistorically, the Coalition won and lost about 54,000 men, while the French lost about 38,000 killed or wounded plus more than 30,000 captured.\n\nFor the first day of the battle (16 October), the Coalition wins 94.2% of the time. A sensitivity sweep varies one input at a time to see what changes the outcome. For example, adding French cavalry only starts to lower the Coalition’s win rate above about 45 regiments.\n\n\n\nMonte Carlo results for 1,000 simulated battles of Leipzig, 18–19 October 1813."
+  },
+  {
+    "objectID": "posts/leipzig-2/index.html#how-it-was-built",
+    "href": "posts/leipzig-2/index.html#how-it-was-built",
+    "title": "Leipzig 2.0: Monte Carlo Battle Simulator",
+    "section": "How It Was Built",
+    "text": "How It Was Built\n\nLanguage and interface: Java with Gradle, and a Vaadin web interface that runs at localhost:8080.\nData: unit types, technology levels, terrain and weather are read from text files with a Scanner.\nCode structure: packages for data loading (leipzig.data), the armies and battlefield (leipzig.model), the combat loop, Monte Carlo runs and statistics (leipzig.sim), and the interface (leipzig.ui).\nTesting: unit tests run with gradlew test."
+  },
+  {
+    "objectID": "posts/leipzig-2/index.html#sources",
+    "href": "posts/leipzig-2/index.html#sources",
+    "title": "Leipzig 2.0: Monte Carlo Battle Simulator",
+    "section": "Sources",
+    "text": "Sources\n\nEuropa Universalis IV Wiki: Land warfare, Land units, Technology\nEuropa Universalis V Wiki: Combat\nWikipedia: Battle of Leipzig"
+  },
+  {
+    "objectID": "projects.html",
+    "href": "projects.html",
+    "title": "Projects",
+    "section": "",
+    "text": "Dance With the Furies Analysis\n\n\n\n\n\n\n\n\n\nFeb 25, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nData Visualization Team Project (INEG 21003-001 2026)\n\n\n\n\n\n\nBridger Hastings, Ella Horn, Ali Garst, and Michael Schultz\n\n\nApr 4, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nLeipzig 2.0: Monte Carlo Battle Simulator\n\n\n\n\n\n\nBridger Hastings\n\n\nNov 30, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nCrude Oil Pipeline Network Design (INEG 26103 Operations Research, Fall 2026)\n\n\n\n\n\n\nBridger Hastings and Ella Horn\n\n\nDec 2, 2026\n\n\n\n\n\n\nNo matching items"
+  }
+]

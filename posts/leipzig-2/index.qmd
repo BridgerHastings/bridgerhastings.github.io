@@ -1,0 +1,49 @@
+---
+title: "Leipzig 2.0: Monte Carlo Battle Simulator"
+author: "Bridger Hastings"
+date: "2026-11-30"
+categories: [Simulation, Java, Monte Carlo]
+image: "monte-carlo-results.jpg"
+---
+
+Leipzig 2.0 is a Java app that simulates Napoleonic battles. Its main example is the Battle of Leipzig (1813), the "Battle of the Nations." The combat rules come from the land-warfare system of the strategy game **Europa Universalis IV (EU4)**, which is a published, playtested rule set: every step is a formula with documented constants. The app fights the same battle hundreds or thousands of times (**Monte Carlo simulation**) to estimate each side's chance of winning and the casualties to expect.
+
+![The app's setup screen. Each army has its regiments, unit types, technology level and general, and the battlefield has terrain and weather.](app-setup.jpg)
+
+## How a Battle Is Simulated
+
+A battle is fought day by day in alternating 3-day **Fire** and **Shock** phases. At the start of each phase, each side rolls one 0–9 die. That roll is the **only random input** in the model, so repeating the battle many times shows how much of the result comes from skill (unit quality, generals, technology) and how much comes from luck.
+
+Each day, every regiment in the front line damages the enemy regiment in front of it, or the nearest one within flanking range. Damage follows the EU4 casualty formula:
+
+$$\text{Base casualties} = 15 + 5 \times (\text{die} + \text{general bonus} + \text{attacker pips} - \text{defender pips} - \text{terrain penalty})$$
+
+This is then scaled by regiment strength, technology, discipline, combat ability and the length of the battle. Regiments leave the battle when their men or morale reach zero, and a side loses when it has no regiments left that can fight. Every value in the model is tied to a cited source (the EU4 and EU5 wikis, plus Wikipedia for the historical armies), and values we chose ourselves are marked as assumptions.
+
+![One simulated battle, day by day, showing each phase's dice rolls, losses and morale.](one-battle.jpg)
+
+## Results
+
+With 1,000 simulated battles of Leipzig (18–19 October 1813):
+
+- The Coalition wins **99.9%** of the time (±0.2%).
+- Average losses are about **68,400** for the Coalition and **57,700** for the French, a casualty ratio of 1.18.
+- The average battle lasts about 37 days of EU4 combat.
+- Historically, the Coalition won and lost about 54,000 men, while the French lost about 38,000 killed or wounded plus more than 30,000 captured.
+
+For the first day of the battle (16 October), the Coalition wins 94.2% of the time. A **sensitivity sweep** varies one input at a time to see what changes the outcome. For example, adding French cavalry only starts to lower the Coalition's win rate above about 45 regiments.
+
+![Monte Carlo results for 1,000 simulated battles of Leipzig, 18–19 October 1813.](monte-carlo-results.jpg)
+
+## How It Was Built
+
+- **Language and interface:** Java with Gradle, and a Vaadin web interface that runs at `localhost:8080`.
+- **Data:** unit types, technology levels, terrain and weather are read from text files with a `Scanner`.
+- **Code structure:** packages for data loading (`leipzig.data`), the armies and battlefield (`leipzig.model`), the combat loop, Monte Carlo runs and statistics (`leipzig.sim`), and the interface (`leipzig.ui`).
+- **Testing:** unit tests run with `gradlew test`.
+
+## Sources
+
+- Europa Universalis IV Wiki: [Land warfare](https://eu4.paradoxwikis.com/Land_warfare), [Land units](https://eu4.paradoxwikis.com/Land_units), [Technology](https://eu4.paradoxwikis.com/Technology)
+- Europa Universalis V Wiki: [Combat](https://eu5.paradoxwikis.com/Combat)
+- Wikipedia: [Battle of Leipzig](https://en.wikipedia.org/wiki/Battle_of_Leipzig)

@@ -1,0 +1,9 @@
+.Rproj.user/
+.Rhistory
+.RData
+.quarto/
+_site/
+desktop.ini
+
+/.quarto/
+**/*.quarto_ipynb

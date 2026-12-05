@@ -1,0 +1,73 @@
+---
+title: "Crude Oil Pipeline Network Design (INEG 26103 Operations Research, Fall 2026)"
+author: "Bridger Hastings and Ella Horn"
+date: "2026-12-02"
+categories: [Optimization, AMPL, Operations Research]
+image: "base-case-network.png"
+---
+
+For the INEG 26103 Operations Research final project, Ella Horn and I designed a new crude oil pipeline network for three inland refineries in Central Europe: PCK Schwedt and TotalEnergies Leuna in Germany, and Slovnaft in Bratislava, Slovakia. All three ran mostly on Russian crude from the Druzhba pipeline until 2022. We built an optimization model that finds the cheapest network to bring crude to them from four sea ports instead: Wilhelmshaven, Rostock, Gdańsk and Trieste.
+
+## The Problem
+
+The three refineries need 29.0 million tonnes (Mt) of crude per year in total. The four ports can spare 36.6 Mt per year between them, but no single port can spare more than 10 Mt. Schwedt (11.6 Mt) and Leuna (11.4 Mt) each need more than that, so each must be supplied from at least two ports.
+
+Pipe could only be laid along 42 candidate corridors (7,839 km in total) that meet at 18 junction cities, and each corridor could get one pipe of 18, 28, 36 or 40 inches. The model had to decide which corridors to build, what size each pipe should be, and how much crude each port should send.
+
+![Candidate network: 4 ports (blue squares), 3 refineries (red diamonds), 18 junction cities and 42 corridors. Line colour shows terrain, and the numbers are lengths in km.](candidate-network.png)
+
+The best design is not obvious, for three reasons:
+
+- **Economies of scale.** A 40 inch pipe costs about 2.2 times as much as an 18 inch pipe but carries about 5.4 times as much crude. That favours shared trunk lines, but a shared trunk is usually longer than two direct lines.
+- **Port capacity.** No port can supply Schwedt or Leuna on its own.
+- **Terrain.** Trieste is the closest port to Bratislava, but its route crosses the Alps, where building costs up to twice as much per kilometre.
+
+## The Model
+
+We formulated the problem as a **minimum cost network flow model with fixed charge (binary) build decisions**. Ports are supply nodes, refineries are demand nodes and junction cities are transshipment nodes. The objective minimizes total construction cost:
+
+$$\min z = \sum_{(i,j)\in E}\sum_{k\in K} c_{ijk}\, y_{ijk}$$
+
+where $y_{ijk} = 1$ if corridor $(i,j)$ is built with pipe size $k$. The constraints keep each port within its spare capacity, deliver exactly each refinery's demand, balance flow at every junction, and limit the flow in each corridor to the capacity of the pipe built there (no pipe means no flow). The build cost is $c_{ijk} = 0.070 \times D_k \times \tau_{ij} \times l_{ij}$ M€, which is diameter × terrain factor × length.
+
+Pipe capacities and costs came from real European pipelines of each size, such as the Adria Wien Pipeline (18 in) and the Transalpine Pipeline (40 in). The cost of €70,000 per inch per km falls between two recent German pipelines, OPAL and EUGAL. We wrote the model in **AMPL** and solved all 12 models in the study to proven optimality with **CPLEX 22.2** in Google Colab. The base model has 168 binary variables, 84 flow variables and 109 constraints.
+
+## Results
+
+The cheapest network costs **2,520 M€** and builds 11 pipes, **all 18 inches**, 1,801 km in total. No single flow exceeds the 8.0 Mt/yr an 18 inch pipe carries. The ports that feed Schwedt also lie in different directions, so merging them into one large trunk would need a long detour.
+
+![Optimal base case network (2,520 M€). Schwedt is fed from Rostock and Gdańsk and passes crude on to Leuna through Berlin. Bratislava is fed from Trieste.](base-case-network.png)
+
+We then tested how sensitive the design is to our assumptions:
+
+| Test | Cost (M€) | Change from base | Network |
+|---|---|---|---|
+| Base case | 2,520 | | 11 pipes, all 18 in |
+| Dedicated lines (no sharing) | 2,639 | +4.7% | Different |
+| Low build cost (0.55×) | 1,386 | −45% | Same |
+| High build cost (1.55×) | 3,907 | +55% | Same |
+| Gdańsk expansion delayed | 3,548 | +41% | Different |
+| Terrain effect halved / 1.5× | 2,395 / 2,646 | ±5% | Same |
+
+- Sharing pipes between refineries saves **119 M€** compared with giving each refinery its own lines.
+- The design does not change when cost or terrain change. The most important assumption is **Gdańsk's capacity**: if its new berth is delayed, cost rises 41%.
+
+## Extension: Surviving a Port Shutdown
+
+In the base network, Bratislava is connected only to Trieste, so a strike, accident or storm there would cut it off completely. We extended the model so that **one set of pipes, built once,** must still carry a workable flow in every situation: all ports open, or any one port closed. Each situation gets its own flow variables. Closing a port leaves at most 28.0 Mt/yr against 29.0 Mt/yr of demand, so every refinery gets the same share (91.7% to 96.6% of its demand).
+
+![Designs that cover each port closure, and the fully resilient network (f). Orange lines are 28 inch pipes.](port-shutdown-designs.png)
+
+The fully resilient network costs **4,593 M€**, 82% more than the base case but only 250 M€ more than covering a Rostock closure alone. It joins the two separate systems of the base case into one network, so every refinery is connected to all four ports. A Vienna to Leuna route lets crude flow north or south, depending on which port is closed.
+
+## Key Takeaways
+
+1. The cheapest network costs 2,520 M€ and uses only 18 inch pipes, because no single flow needs more.
+2. Sharing pipes saves 119 M€ over dedicated lines, and the design holds when cost or terrain changes.
+3. Gdańsk capacity matters most. A delayed expansion raises cost 41%.
+4. Full protection against any one port closure costs 82% more, only 250 M€ above protecting against Rostock alone.
+
+## References
+
+1. Brimberg, J., Hansen, P., Lin, K. W., Mladenović, N., & Breton, M. (2003). An oil pipeline design problem. *Operations Research*, 51(2), 228–239.
+2. Magnanti, T. L., & Wong, R. T. (1984). Network design and transportation planning. *Transportation Science*, 18(1), 1–55.
