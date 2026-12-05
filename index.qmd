@@ -1,5 +1,5 @@
 ---
-title: "Brider Hastings"
+title: "Bridger Hastings"
 image: IMG_9172new.png
 about:
   template: jolla
