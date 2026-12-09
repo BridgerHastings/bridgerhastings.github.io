@@ -28,7 +28,7 @@ image: "app-overview.png"
 - **Research and data translation.** Turning EU4's game files and wiki formulas into Java, and citing a source for every number.
 - **GitHub workflows.** A shared team repository with a TFP1 folder for developing the functionality and a TFP2 folder for the final project with the interface.
 
-![The Leipzig 2.0 interface: (1) battle setup, (2) the attacker and defender armies, (3) the simulation buttons, and (4) the result cards.](app-overview.png)
+![The Leipzig 2.0 interface with the Battle of Leipzig loaded: the battle setup at the top, the attacker and defender armies, and the result cards below.](app-overview.png)
 
 ## Project Development Process
 
