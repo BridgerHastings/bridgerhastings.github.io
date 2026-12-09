@@ -16,13 +16,13 @@ image: "app-overview.png"
 1. How do force ratio, terrain and combat width change the odds of victory?
 2. How does an army's makeup (its infantry, cavalry, artillery, technology level, morale and general) affect the outcome?
 
-**Data.** The combat rules, technology levels and generals come from the published land-combat system of *Europa Universalis IV* (EU4), including its game files. Terrain penalties come from *Europa Universalis V* (EU5). Each artillery gun counts as its crew of eleven men, following the historian Digby Smith. The historical troop strengths and casualties come mainly from each battle's Wikipedia article.
+**Data.** The combat rules, technology levels and generals come from the published land combat system of *Europa Universalis IV* (EU4), including its game files. Terrain penalties come from *Europa Universalis V* (EU5). Each artillery gun counts as its crew of eleven men, following the historian Digby Smith. The historical troop strengths and casualties come mainly from each battle's Wikipedia article.
 
 **Industrial Engineering context.** At its core, Leipzig 2.0 is a **stochastic simulation and decision support tool**. Each battle has a random element, a dice roll at the start of every combat phase, so one run is not enough to say anything useful. The program uses **Monte Carlo simulation** to play the same battle 100 to 5,000 times and report a probability, expected values and battle length, instead of a single outcome. We also **validated the model** against real historical results, the same way an industrial engineer would check a simulation of a factory or supply chain against real data before trusting it.
 
 **Skills I practiced:**
 
-- **Custom Java classes and object-oriented design.** Twelve classes across five packages (`data`, `model`, `sim`, `ui` and the application), including `Army`, `General`, `TechLevel`, `Terrain`, `Preset`, `Battle`, `BattleResult`, `TurnLog` and `MonteCarlo`.
+- **Custom Java classes and object oriented design.** Twelve classes across five packages (`data`, `model`, `sim`, `ui` and the application), including `Army`, `General`, `TechLevel`, `Terrain`, `Preset`, `Battle`, `BattleResult`, `TurnLog` and `MonteCarlo`.
 - **Arrays and data modeling.** Each army stores one count per unit type, so battles with hundreds of thousands of soldiers run quickly.
 - **External libraries.** A **Vaadin** web interface running on **Spring Boot**, built with Gradle. We also used **Tablesaw** early on to load the CDB90 battle dataset.
 - **Research and data translation.** Turning EU4's game files and wiki formulas into Java, and citing a source for every number.
@@ -42,7 +42,7 @@ We first looked at *Crusader Kings III* and *Age of Empires II*, but their battl
 
 - **Justifying every number.** Each fix raised a new question of scale, such as how one cannon compares with one soldier. We went to EU4's game files (`common/technologies/mil.txt`, `common/units` and `history/countries`) so every value could be traced to a source. We also set a fixed rule for choosing a representative unit at each tech level: the median unit by offensive pips, with ties broken alphabetically.
 - **Battles lasting weeks.** EU4 counts one turn as one day, so our simulated battles lasted 16 to 39 days, while the real ones were decided in one to four days. Instead of changing any combat values, we changed what a turn represents, from one day to **20 minutes**. Waterloo, Borodino and Breitenfeld now end within a single day, just like the real battles.
-- **Borodino predicted wrong.** In our mid-project check, the French won only 37% of simulated Borodino battles even though they won the real one. Adding **real EU4 generals** to the presets fixed it: Napoleon's edge over Kutuzov gives the French the better rolls, and they now win 92 to 96% of the time.
+- **Borodino predicted wrong.** In our mid project check, the French won only 37% of simulated Borodino battles even though they won the real one. Adding **real EU4 generals** to the presets fixed it: Napoleon's edge over Kutuzov gives the French the better rolls, and they now win 92 to 96% of the time.
 
 **Did it match our expectations?** Not exactly. We lost weather, surprise and posture, because neither game models them in field battles. But the final simulator is much more detailed than our proposal: it has eight tech levels, 31 real generals, terrain, vegetation and river crossings, and custom units. It also predicts the real winner in **all four** historical battles.
 
@@ -50,7 +50,7 @@ We first looked at *Crusader Kings III* and *Age of Empires II*, but their battl
 
 ### The battle loop
 
-The heart of the program is the `run` method in the `Battle` class. Fire and shock phases alternate every three turns (one hour), and each side rolls a 0–9 die at the start of every phase. Damage follows EU4's casualty formula: a base of 15 plus 5 times the roll total, never below 15:
+The heart of the program is the `run` method in the `Battle` class. Fire and shock phases alternate every three turns (one hour), and each side rolls a 0 to 9 die at the start of every phase. Damage follows EU4's casualty formula: a base of 15 plus 5 times the roll total, never below 15:
 
 ```java
 public static double baseCasualties(int rollTotal) {
@@ -62,7 +62,7 @@ double damage = baseCasualties(rollTotal) * (men / REGIMENT) * tech.modifier(typ
         / enemy.getTech().getTactics() * (1 + turn / 100.0);
 ```
 
-The roll total adds the die, the general's edge, the unit's offense pips and the attacker's terrain penalty, then subtracts the enemy's defense pips. Both armies' damage is calculated before any losses are applied, so the two sides strike at the same time. **Why it matters:** this formula is the whole combat model. Every number in it comes straight from EU4's published rules, which made the simulator something we could defend with sources instead of made-up multipliers.
+The roll total adds the die, the general's edge, the unit's offense pips and the attacker's terrain penalty, then subtracts the enemy's defense pips. Both armies' damage is calculated before any losses are applied, so the two sides strike at the same time. **Why it matters:** this formula is the whole combat model. Every number in it comes straight from EU4's published rules, which made the simulator something we could defend with sources instead of invented multipliers.
 
 ### Historical presets and real generals
 
@@ -74,10 +74,10 @@ The four historical battles are stored in the `Preset` class. Each preset has bo
 
 | Battle | Attacker win chance | Expected casualties (att / def) | Real casualties (att / def) |
 |---|---|---|---|
-| Leipzig (1813) | 99–100% | 74,000 / 64,800 | 54,000 / 73,000 |
-| Waterloo (1815) | 0–1% | 26,400 / 26,600 | 41,000 / 24,000 |
-| Borodino (1812) | 92–96% | 36,100 / 42,400 | 35,000 / 45,000 |
-| Breitenfeld (1631) | 97–99% | 10,800 / 13,600 | 5,500 / 16,000 |
+| Leipzig (1813) | 99 to 100% | 74,000 / 64,800 | 54,000 / 73,000 |
+| Waterloo (1815) | 0 to 1% | 26,400 / 26,600 | 41,000 / 24,000 |
+| Borodino (1812) | 92 to 96% | 36,100 / 42,400 | 35,000 / 45,000 |
+| Breitenfeld (1631) | 97 to 99% | 10,800 / 13,600 | 5,500 / 16,000 |
 
 ### Monte Carlo results compared with history
 
@@ -97,11 +97,11 @@ attackerWinChance = (double) attackerWins / runs;
 
 **Why it matters:** this turns a random battle into a probability a user can act on, and putting the prediction right beside the real result shows at a glance whether the model agrees with history.
 
-### Turn-by-turn log and battle intro
+### Turn by turn log and battle intro
 
-For one sample battle, the turn-by-turn log shows every 20-minute turn: the phase, both dice rolls, losses, morale and remaining strength. It makes the combat model transparent instead of a black box. Each time the user runs a simulation, a short battle intro with cannon fire and sound plays along the bottom of the screen without blocking the results.
+For one sample battle, the turn by turn log shows every 20 minute turn: the phase, both dice rolls, losses, morale and remaining strength. It makes the combat model transparent instead of a black box. Each time the user runs a simulation, a short battle intro with cannon fire and sound plays along the bottom of the screen without blocking the results.
 
-![The turn-by-turn log for one sample battle.](turn-log.png)
+![The turn by turn log for one sample battle.](turn-log.png)
 
 ![The battle intro: the attacker's cannons fire first, and the defender's answer.](battle-intro.png)
 
@@ -109,9 +109,9 @@ For one sample battle, the turn-by-turn log shows every 20-minute turn: the phas
 
 My main contribution was everything that involved EU4: the **battle loop**, the **historical battle data** and the **presets**, while my teammates focused on the Monte Carlo simulation side. I'm most proud of the battle loop. Taking a published game formula and turning it into Java that runs a believable battle turn by turn, with dice, phases, morale and combat width, was the hardest and most rewarding part of the project. I'm also proud of the historical presets, because they're what let us show the simulator actually works: it picks the real winner in all four battles.
 
-The biggest thing I learned is how much **object-oriented design** helps on a big project. Because `Battle` only holds two `Army` objects and asks them for their state, we could add generals, eight tech levels and custom units late in the project without rewriting the combat loop. I also learned that debugging a simulation is different from debugging normal code. The program can run perfectly and still give unrealistic answers, like battles lasting 39 days, so you have to check the results against real data, not just check that the code runs.
+The biggest thing I learned is how much **object oriented design** helps on a big project. Because `Battle` only holds two `Army` objects and asks them for their state, we could add generals, eight tech levels and custom units late in the project without rewriting the combat loop. I also learned that debugging a simulation is different from debugging normal code. The program can run perfectly and still give unrealistic answers, like battles lasting 39 days, so you have to check the results against real data, not just check that the code runs.
 
-Working with my team, I got better at splitting a project into pieces that fit together, and at using GitHub to share work between the TFP1 and TFP2 folders. I also got much better at research. Dropping our original machine learning plan halfway through felt like a setback at the time, but it pushed us toward a better, more defensible model. I now feel a lot more confident turning a real-world system into code, backing up every number with a source, and adapting when the first plan doesn't work.
+Working with my team, I got better at splitting a project into pieces that fit together, and at using GitHub to share work between the TFP1 and TFP2 folders. I also got much better at research. Dropping our original machine learning plan halfway through felt like a setback at the time, but it pushed us toward a better, more defensible model. I now feel a lot more confident turning a real world system into code, backing up every number with a source, and adapting when the first plan doesn't work.
 
 ## Sources
 

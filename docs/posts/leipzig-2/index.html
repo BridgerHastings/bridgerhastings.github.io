@@ -215,11 +215,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>How do force ratio, terrain and combat width change the odds of victory?</li>
 <li>How does an army’s makeup (its infantry, cavalry, artillery, technology level, morale and general) affect the outcome?</li>
 </ol>
-<p><strong>Data.</strong> The combat rules, technology levels and generals come from the published land-combat system of <em>Europa Universalis IV</em> (EU4), including its game files. Terrain penalties come from <em>Europa Universalis V</em> (EU5). Each artillery gun counts as its crew of eleven men, following the historian Digby Smith. The historical troop strengths and casualties come mainly from each battle’s Wikipedia article.</p>
+<p><strong>Data.</strong> The combat rules, technology levels and generals come from the published land combat system of <em>Europa Universalis IV</em> (EU4), including its game files. Terrain penalties come from <em>Europa Universalis V</em> (EU5). Each artillery gun counts as its crew of eleven men, following the historian Digby Smith. The historical troop strengths and casualties come mainly from each battle’s Wikipedia article.</p>
 <p><strong>Industrial Engineering context.</strong> At its core, Leipzig 2.0 is a <strong>stochastic simulation and decision support tool</strong>. Each battle has a random element, a dice roll at the start of every combat phase, so one run is not enough to say anything useful. The program uses <strong>Monte Carlo simulation</strong> to play the same battle 100 to 5,000 times and report a probability, expected values and battle length, instead of a single outcome. We also <strong>validated the model</strong> against real historical results, the same way an industrial engineer would check a simulation of a factory or supply chain against real data before trusting it.</p>
 <p><strong>Skills I practiced:</strong></p>
 <ul>
-<li><strong>Custom Java classes and object-oriented design.</strong> Twelve classes across five packages (<code>data</code>, <code>model</code>, <code>sim</code>, <code>ui</code> and the application), including <code>Army</code>, <code>General</code>, <code>TechLevel</code>, <code>Terrain</code>, <code>Preset</code>, <code>Battle</code>, <code>BattleResult</code>, <code>TurnLog</code> and <code>MonteCarlo</code>.</li>
+<li><strong>Custom Java classes and object oriented design.</strong> Twelve classes across five packages (<code>data</code>, <code>model</code>, <code>sim</code>, <code>ui</code> and the application), including <code>Army</code>, <code>General</code>, <code>TechLevel</code>, <code>Terrain</code>, <code>Preset</code>, <code>Battle</code>, <code>BattleResult</code>, <code>TurnLog</code> and <code>MonteCarlo</code>.</li>
 <li><strong>Arrays and data modeling.</strong> Each army stores one count per unit type, so battles with hundreds of thousands of soldiers run quickly.</li>
 <li><strong>External libraries.</strong> A <strong>Vaadin</strong> web interface running on <strong>Spring Boot</strong>, built with Gradle. We also used <strong>Tablesaw</strong> early on to load the CDB90 battle dataset.</li>
 <li><strong>Research and data translation.</strong> Turning EU4’s game files and wiki formulas into Java, and citing a source for every number.</li>
@@ -241,7 +241,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li><strong>Justifying every number.</strong> Each fix raised a new question of scale, such as how one cannon compares with one soldier. We went to EU4’s game files (<code>common/technologies/mil.txt</code>, <code>common/units</code> and <code>history/countries</code>) so every value could be traced to a source. We also set a fixed rule for choosing a representative unit at each tech level: the median unit by offensive pips, with ties broken alphabetically.</li>
 <li><strong>Battles lasting weeks.</strong> EU4 counts one turn as one day, so our simulated battles lasted 16 to 39 days, while the real ones were decided in one to four days. Instead of changing any combat values, we changed what a turn represents, from one day to <strong>20 minutes</strong>. Waterloo, Borodino and Breitenfeld now end within a single day, just like the real battles.</li>
-<li><strong>Borodino predicted wrong.</strong> In our mid-project check, the French won only 37% of simulated Borodino battles even though they won the real one. Adding <strong>real EU4 generals</strong> to the presets fixed it: Napoleon’s edge over Kutuzov gives the French the better rolls, and they now win 92 to 96% of the time.</li>
+<li><strong>Borodino predicted wrong.</strong> In our mid project check, the French won only 37% of simulated Borodino battles even though they won the real one. Adding <strong>real EU4 generals</strong> to the presets fixed it: Napoleon’s edge over Kutuzov gives the French the better rolls, and they now win 92 to 96% of the time.</li>
 </ul>
 <p><strong>Did it match our expectations?</strong> Not exactly. We lost weather, surprise and posture, because neither game models them in field battles. But the final simulator is much more detailed than our proposal: it has eight tech levels, 31 real generals, terrain, vegetation and river crossings, and custom units. It also predicts the real winner in <strong>all four</strong> historical battles.</p>
 </section>
@@ -249,7 +249,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="key-features-highlights">Key Features &amp; Highlights</h2>
 <section id="the-battle-loop" class="level3">
 <h3 class="anchored" data-anchor-id="the-battle-loop">The battle loop</h3>
-<p>The heart of the program is the <code>run</code> method in the <code>Battle</code> class. Fire and shock phases alternate every three turns (one hour), and each side rolls a 0–9 die at the start of every phase. Damage follows EU4’s casualty formula: a base of 15 plus 5 times the roll total, never below 15:</p>
+<p>The heart of the program is the <code>run</code> method in the <code>Battle</code> class. Fire and shock phases alternate every three turns (one hour), and each side rolls a 0 to 9 die at the start of every phase. Damage follows EU4’s casualty formula: a base of 15 plus 5 times the roll total, never below 15:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode java code-with-copy"><code class="sourceCode java"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span> <span class="dt">static</span> <span class="dt">double</span> <span class="fu">baseCasualties</span><span class="op">(</span><span class="dt">int</span> rollTotal<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span><span class="op">(</span><span class="dv">15</span><span class="op">,</span> <span class="dv">15</span> <span class="op">+</span> <span class="dv">5</span> <span class="op">*</span> rollTotal<span class="op">);</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
@@ -257,7 +257,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Damage for one unit type in one turn</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> damage <span class="op">=</span> <span class="fu">baseCasualties</span><span class="op">(</span>rollTotal<span class="op">)</span> <span class="op">*</span> <span class="op">(</span>men <span class="op">/</span> REGIMENT<span class="op">)</span> <span class="op">*</span> tech<span class="op">.</span><span class="fu">modifier</span><span class="op">(</span>type<span class="op">,</span> fire<span class="op">)</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">/</span> enemy<span class="op">.</span><span class="fu">getTech</span><span class="op">().</span><span class="fu">getTactics</span><span class="op">()</span> <span class="op">*</span> <span class="op">(</span><span class="dv">1</span> <span class="op">+</span> turn <span class="op">/</span> <span class="fl">100.0</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The roll total adds the die, the general’s edge, the unit’s offense pips and the attacker’s terrain penalty, then subtracts the enemy’s defense pips. Both armies’ damage is calculated before any losses are applied, so the two sides strike at the same time. <strong>Why it matters:</strong> this formula is the whole combat model. Every number in it comes straight from EU4’s published rules, which made the simulator something we could defend with sources instead of made-up multipliers.</p>
+<p>The roll total adds the die, the general’s edge, the unit’s offense pips and the attacker’s terrain penalty, then subtracts the enemy’s defense pips. Both armies’ damage is calculated before any losses are applied, so the two sides strike at the same time. <strong>Why it matters:</strong> this formula is the whole combat model. Every number in it comes straight from EU4’s published rules, which made the simulator something we could defend with sources instead of invented multipliers.</p>
 </section>
 <section id="historical-presets-and-real-generals" class="level3">
 <h3 class="anchored" data-anchor-id="historical-presets-and-real-generals">Historical presets and real generals</h3>
@@ -287,25 +287,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td>Leipzig (1813)</td>
-<td>99–100%</td>
+<td>99 to 100%</td>
 <td>74,000 / 64,800</td>
 <td>54,000 / 73,000</td>
 </tr>
 <tr class="even">
 <td>Waterloo (1815)</td>
-<td>0–1%</td>
+<td>0 to 1%</td>
 <td>26,400 / 26,600</td>
 <td>41,000 / 24,000</td>
 </tr>
 <tr class="odd">
 <td>Borodino (1812)</td>
-<td>92–96%</td>
+<td>92 to 96%</td>
 <td>36,100 / 42,400</td>
 <td>35,000 / 45,000</td>
 </tr>
 <tr class="even">
 <td>Breitenfeld (1631)</td>
-<td>97–99%</td>
+<td>97 to 99%</td>
 <td>10,800 / 13,600</td>
 <td>5,500 / 16,000</td>
 </tr>
@@ -331,12 +331,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Why it matters:</strong> this turns a random battle into a probability a user can act on, and putting the prediction right beside the real result shows at a glance whether the model agrees with history.</p>
 </section>
 <section id="turn-by-turn-log-and-battle-intro" class="level3">
-<h3 class="anchored" data-anchor-id="turn-by-turn-log-and-battle-intro">Turn-by-turn log and battle intro</h3>
-<p>For one sample battle, the turn-by-turn log shows every 20-minute turn: the phase, both dice rolls, losses, morale and remaining strength. It makes the combat model transparent instead of a black box. Each time the user runs a simulation, a short battle intro with cannon fire and sound plays along the bottom of the screen without blocking the results.</p>
+<h3 class="anchored" data-anchor-id="turn-by-turn-log-and-battle-intro">Turn by turn log and battle intro</h3>
+<p>For one sample battle, the turn by turn log shows every 20 minute turn: the phase, both dice rolls, losses, morale and remaining strength. It makes the combat model transparent instead of a black box. Each time the user runs a simulation, a short battle intro with cannon fire and sound plays along the bottom of the screen without blocking the results.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="turn-log.png" class="img-fluid figure-img"></p>
-<figcaption>The turn-by-turn log for one sample battle.</figcaption>
+<figcaption>The turn by turn log for one sample battle.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
@@ -350,8 +350,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="reflection" class="level2">
 <h2 class="anchored" data-anchor-id="reflection">Reflection</h2>
 <p>My main contribution was everything that involved EU4: the <strong>battle loop</strong>, the <strong>historical battle data</strong> and the <strong>presets</strong>, while my teammates focused on the Monte Carlo simulation side. I’m most proud of the battle loop. Taking a published game formula and turning it into Java that runs a believable battle turn by turn, with dice, phases, morale and combat width, was the hardest and most rewarding part of the project. I’m also proud of the historical presets, because they’re what let us show the simulator actually works: it picks the real winner in all four battles.</p>
-<p>The biggest thing I learned is how much <strong>object-oriented design</strong> helps on a big project. Because <code>Battle</code> only holds two <code>Army</code> objects and asks them for their state, we could add generals, eight tech levels and custom units late in the project without rewriting the combat loop. I also learned that debugging a simulation is different from debugging normal code. The program can run perfectly and still give unrealistic answers, like battles lasting 39 days, so you have to check the results against real data, not just check that the code runs.</p>
-<p>Working with my team, I got better at splitting a project into pieces that fit together, and at using GitHub to share work between the TFP1 and TFP2 folders. I also got much better at research. Dropping our original machine learning plan halfway through felt like a setback at the time, but it pushed us toward a better, more defensible model. I now feel a lot more confident turning a real-world system into code, backing up every number with a source, and adapting when the first plan doesn’t work.</p>
+<p>The biggest thing I learned is how much <strong>object oriented design</strong> helps on a big project. Because <code>Battle</code> only holds two <code>Army</code> objects and asks them for their state, we could add generals, eight tech levels and custom units late in the project without rewriting the combat loop. I also learned that debugging a simulation is different from debugging normal code. The program can run perfectly and still give unrealistic answers, like battles lasting 39 days, so you have to check the results against real data, not just check that the code runs.</p>
+<p>Working with my team, I got better at splitting a project into pieces that fit together, and at using GitHub to share work between the TFP1 and TFP2 folders. I also got much better at research. Dropping our original machine learning plan halfway through felt like a setback at the time, but it pushed us toward a better, more defensible model. I now feel a lot more confident turning a real world system into code, backing up every number with a source, and adapting when the first plan doesn’t work.</p>
 </section>
 <section id="sources" class="level2">
 <h2 class="anchored" data-anchor-id="sources">Sources</h2>
