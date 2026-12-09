@@ -10,7 +10,7 @@ description: "A Java and Vaadin battle simulator that uses EU4 combat rules and 
 
 ## Project Summary & Skills Used
 
-Team: Bridger Hastings, Jeffery King, and Adrian Sayvongsa
+Team: Bridger Hastings, [Jeffery King](https://jefferywilsonking-collab.github.io/), and [Adrian Sayvongsa](https://asayvongsalaflare.github.io/)
 
 Leipzig 2.0 is a Java battle simulator that estimates how likely an attacking army is to win a field battle and how many casualties each side should expect. A user can load one of four real battles (Leipzig 1813, Waterloo 1815, Borodino 1812 and Breitenfeld 1631) or build a custom one. They can change both armies and the battlefield, then compare the prediction with what really happened. The program answers two questions.
 
