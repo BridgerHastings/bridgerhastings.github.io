@@ -5,6 +5,7 @@ author: "Bridger Hastings, Jeffery King, and Adrian Sayvongsa"
 date: "2026-12-06"
 categories: [Java, Vaadin, Monte Carlo, Simulation]
 image: "app-overview.png"
+description: "A Java and Vaadin battle simulator that uses EU4 combat rules and Monte Carlo simulation to predict who wins Napoleonic battles, and checks the predictions against history."
 ---
 
 ## Project Summary & Skills Used

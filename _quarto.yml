@@ -17,12 +17,16 @@ website:
         href: https://www.linkedin.com/in/bridger-hastings-101ab73a5/
       - icon: envelope
         href: mailto:bridgerh@uark.edu
+  page-footer:
+    left: "© 2026 Bridger Hastings"
+    right: "Industrial Engineering · University of Arkansas"
 
 format:
   html:
     theme:
-      - cosmo
-      - brand
+      - darkly
+      - theme-dark.scss
+    highlight-style: github-dark
     css: styles.css
 
 editor: visual
