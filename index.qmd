@@ -9,7 +9,7 @@ about:
       href: https://www.linkedin.com/in/bridger-hastings-101ab73a5/
     - icon: github
       text: GitHub
-      href: https://github.com/INEG2214/22104-s26-as01-BridgerHastings
+      href: https://github.com/BridgerHastings
     - icon: envelope
       text: Email
       href: mailto:bridgerh@uark.edu
