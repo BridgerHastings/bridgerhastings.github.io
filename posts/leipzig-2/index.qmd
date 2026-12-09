@@ -10,42 +10,42 @@ description: "A Java and Vaadin battle simulator that uses EU4 combat rules and 
 
 ## Project Summary & Skills Used
 
-**Team:** Bridger Hastings, Jeffery King, and Adrian Sayvongsa
+Team: Bridger Hastings, Jeffery King, and Adrian Sayvongsa
 
-**Leipzig 2.0** is a Java battle simulator that estimates how likely an attacking army is to win a field battle and how many casualties each side should expect. A user can load one of four real battles (Leipzig 1813, Waterloo 1815, Borodino 1812 and Breitenfeld 1631) or build a custom one. They can change both armies and the battlefield, then compare the prediction with what really happened. The program answers two questions.
+Leipzig 2.0 is a Java battle simulator that estimates how likely an attacking army is to win a field battle and how many casualties each side should expect. A user can load one of four real battles (Leipzig 1813, Waterloo 1815, Borodino 1812 and Breitenfeld 1631) or build a custom one. They can change both armies and the battlefield, then compare the prediction with what really happened. The program answers two questions.
 
 1. How do force ratio, terrain and combat width change the odds of victory?
 2. How does an army's makeup (its infantry, cavalry, artillery, technology level, morale and general) affect the outcome?
 
-**Data.** The combat rules, technology levels and generals come from the published land combat system of *Europa Universalis IV* (EU4), including its game files. Terrain penalties come from *Europa Universalis V* (EU5). Each artillery gun counts as its crew of eleven men, following the historian Digby Smith. The historical troop strengths and casualties come mainly from each battle's Wikipedia article.
+Data. The combat rules, technology levels and generals come from the published land combat system of *Europa Universalis IV* (EU4), including its game files. Terrain penalties come from *Europa Universalis V* (EU5). Each artillery gun counts as its crew of eleven men, following the historian Digby Smith. The historical troop strengths and casualties come mainly from each battle's Wikipedia article.
 
-**Industrial Engineering context.** At its core, Leipzig 2.0 is a **stochastic simulation and decision support tool**. Each battle has a random element, a dice roll at the start of every combat phase, so one run is not enough to say anything useful. The program uses **Monte Carlo simulation** to play the same battle 100 to 5,000 times and report a probability, expected values and battle length, instead of a single outcome. We also **validated the model** against real historical results, the same way an industrial engineer would check a simulation of a factory or supply chain against real data before trusting it.
+Industrial Engineering context. At its core, Leipzig 2.0 is a stochastic simulation and decision support tool. Each battle has a random element, a dice roll at the start of every combat phase, so one run is not enough to say anything useful. The program uses Monte Carlo simulation to play the same battle 100 to 5,000 times and report a probability, expected values and battle length, instead of a single outcome. We also validated the model against real historical results, the same way an industrial engineer would check a simulation of a factory or supply chain against real data before trusting it.
 
-**Skills I practiced.**
+Skills I practiced.
 
-- **Custom Java classes and object oriented design.** Twelve classes across five packages (`data`, `model`, `sim`, `ui` and the application), including `Army`, `General`, `TechLevel`, `Terrain`, `Preset`, `Battle`, `BattleResult`, `TurnLog` and `MonteCarlo`.
-- **Arrays and data modeling.** Each army stores one count per unit type, so battles with hundreds of thousands of soldiers run quickly.
-- **External libraries.** A **Vaadin** web interface running on **Spring Boot**, built with Gradle. We also used **Tablesaw** early on to load the CDB90 battle dataset.
-- **Research and data translation.** Turning EU4's game files and wiki formulas into Java, and citing a source for every number.
-- **GitHub workflows.** A shared team repository with a TFP1 folder for developing the functionality and a TFP2 folder for the final project with the interface.
+- Custom Java classes and object oriented design. Twelve classes across five packages (`data`, `model`, `sim`, `ui` and the application), including `Army`, `General`, `TechLevel`, `Terrain`, `Preset`, `Battle`, `BattleResult`, `TurnLog` and `MonteCarlo`.
+- Arrays and data modeling. Each army stores one count per unit type, so battles with hundreds of thousands of soldiers run quickly.
+- External libraries. A Vaadin web interface running on Spring Boot, built with Gradle. We also used Tablesaw early on to load the CDB90 battle dataset.
+- Research and data translation. Turning EU4's game files and wiki formulas into Java, and citing a source for every number.
+- GitHub workflows. A shared team repository with a TFP1 folder for developing the functionality and a TFP2 folder for the final project with the interface.
 
 ![The Leipzig 2.0 interface with the Battle of Leipzig loaded, showing the battle setup at the top, the attacker and defender armies, and the result cards below.](app-overview.png)
 
 ## Project Development Process
 
-**Original idea.** Our proposal planned five or more unit types (pikemen, cavalry, riflemen, heavy infantry and artillery), a counter matrix, and battlefield multipliers for terrain, weather, surprise and posture. We planned to train a **SMILE** machine learning model on the CDB90 database of 660 historical battles, which we loaded with Tablesaw.
+Original idea. Our proposal planned five or more unit types (pikemen, cavalry, riflemen, heavy infantry and artillery), a counter matrix, and battlefield multipliers for terrain, weather, surprise and posture. We planned to train a SMILE machine learning model on the CDB90 database of 660 historical battles, which we loaded with Tablesaw.
 
-**How the scope changed.** We had to drop the machine learning plan. CDB90 doesn't record unit types like pikemen or cavalry, and we couldn't find any dataset with the values we needed in a usable format. With our instructor's approval, we switched to a **Monte Carlo simulation** with a documented combat system. That brought a new challenge, because every troop value and battle mechanic now needed a published source.
+How the scope changed. We had to drop the machine learning plan. CDB90 doesn't record unit types like pikemen or cavalry, and we couldn't find any dataset with the values we needed in a usable format. With our instructor's approval, we switched to a Monte Carlo simulation with a documented combat system. That brought a new challenge, because every troop value and battle mechanic now needed a published source.
 
-We first looked at *Crusader Kings III* and *Age of Empires II*, but their battle systems were too simple. When we paired CK3's troop values with EU4's combat loop, battles ended in one or two turns, because the two games use completely different scales. Fixing that would have needed bridging values we couldn't justify, so we switched entirely to **EU4's own unit, technology and general data**. That way the troop values match the combat loop they were designed for. EU5's terrain penalties fill the one gap EU4 leaves and fit without any changes, because the two games' combat systems are so similar.
+We first looked at *Crusader Kings III* and *Age of Empires II*, but their battle systems were too simple. When we paired CK3's troop values with EU4's combat loop, battles ended in one or two turns, because the two games use completely different scales. Fixing that would have needed bridging values we couldn't justify, so we switched entirely to EU4's own unit, technology and general data. That way the troop values match the combat loop they were designed for. EU5's terrain penalties fill the one gap EU4 leaves and fit without any changes, because the two games' combat systems are so similar.
 
-**Roadblocks and how we solved them.**
+Roadblocks and how we solved them.
 
-- **Justifying every number.** Each fix raised a new question of scale, such as how one cannon compares with one soldier. We went to EU4's game files (`common/technologies/mil.txt`, `common/units` and `history/countries`) so every value could be traced to a source. We also set a fixed rule for choosing a representative unit at each tech level, which was to take the median unit by offensive pips and break ties alphabetically.
-- **Battles lasting weeks.** EU4 counts one turn as one day, so our simulated battles lasted 16 to 39 days, while the real ones were decided in one to four days. Instead of changing any combat values, we changed what a turn represents, from one day to **20 minutes**. Waterloo, Borodino and Breitenfeld now end within a single day, just like the real battles.
-- **Borodino predicted wrong.** In our mid project check, the French won only 37% of simulated Borodino battles even though they won the real one. Adding **real EU4 generals** to the presets fixed it. Napoleon's edge over Kutuzov gives the French the better rolls, and they now win 92 to 96% of the time.
+- Justifying every number. Each fix raised a new question of scale, such as how one cannon compares with one soldier. We went to EU4's game files (`common/technologies/mil.txt`, `common/units` and `history/countries`) so every value could be traced to a source. We also set a fixed rule for choosing a representative unit at each tech level, which was to take the median unit by offensive pips and break ties alphabetically.
+- Battles lasting weeks. EU4 counts one turn as one day, so our simulated battles lasted 16 to 39 days, while the real ones were decided in one to four days. Instead of changing any combat values, we changed what a turn represents, from one day to 20 minutes. Waterloo, Borodino and Breitenfeld now end within a single day, just like the real battles.
+- Borodino predicted wrong. In our mid project check, the French won only 37% of simulated Borodino battles even though they won the real one. Adding real EU4 generals to the presets fixed it. Napoleon's edge over Kutuzov gives the French the better rolls, and they now win 92 to 96% of the time.
 
-**Did it match our expectations?** Not exactly. We lost weather, surprise and posture, because neither game models them in field battles. But the final simulator is much more detailed than our proposal, with eight tech levels, 31 real generals, terrain, vegetation and river crossings, and custom units. It also predicts the real winner in **all four** historical battles.
+Did it match our expectations? Not exactly. We lost weather, surprise and posture, because neither game models them in field battles. But the final simulator is much more detailed than our proposal, with eight tech levels, 31 real generals, terrain, vegetation and river crossings, and custom units. It also predicts the real winner in all four historical battles.
 
 ## Key Features & Highlights
 
@@ -67,7 +67,7 @@ The roll total adds the die, the general's edge, the unit's offense pips and the
 
 ### Historical presets and real generals
 
-The four historical battles are stored in the `Preset` class. Each preset has both armies split into infantry, cavalry and guns, the battlefield, the real winner and the real casualties. The `General` class holds **31 real commanders**, from Gustav II Adolf to Napoleon. Each one's fire and shock skills come from EU4's `history/countries` files, and the app shows the exact file, name and date for every general so anyone can check the numbers.
+The four historical battles are stored in the `Preset` class. Each preset has both armies split into infantry, cavalry and guns, the battlefield, the real winner and the real casualties. The `General` class holds 31 real commanders, from Gustav II Adolf to Napoleon. Each one's fire and shock skills come from EU4's `history/countries` files, and the app shows the exact file, name and date for every general so anyone can check the numbers.
 
 ![The reference tab lists the eight EU4 tech levels and every general, along with the EU4 file each value comes from.](tech-levels-generals.png)
 
@@ -108,9 +108,9 @@ For one sample battle, the turn by turn log shows every 20 minute turn, includin
 
 ## Reflection
 
-My main contribution was everything that involved EU4, including the **battle loop**, the **historical battle data** and the **presets**, while my teammates focused on the Monte Carlo simulation side. I'm most proud of the battle loop. Taking a published game formula and turning it into Java that runs a believable battle turn by turn, with dice, phases, morale and combat width, while also trying to keep every battle as historically accurate as possible, was the hardest and most rewarding part of the project. That meant researching real troop numbers, matching each army to the right technology level and using the real commanders who fought, so the simulator behaves like the battles actually did instead of like a game. I'm also proud of the historical presets, because they're what let us show the simulator actually works, since it picks the real winner in all four battles.
+My main contribution was everything that involved EU4, including the battle loop, the historical battle data and the presets, while my teammates focused on the Monte Carlo simulation side. I'm most proud of the battle loop. Taking a published game formula and turning it into Java that runs a believable battle turn by turn, with dice, phases, morale and combat width, while also trying to keep every battle as historically accurate as possible, was the hardest and most rewarding part of the project. That meant researching real troop numbers, matching each army to the right technology level and using the real commanders who fought, so the simulator behaves like the battles actually did instead of like a game. I'm also proud of the historical presets, because they're what let us show the simulator actually works, since it picks the real winner in all four battles.
 
-The biggest thing I learned is how much **object oriented design** helps on a big project. Because `Battle` only holds two `Army` objects and asks them for their state, we could add generals, eight tech levels and custom units late in the project without rewriting the combat loop. I also learned that debugging a simulation is different from debugging normal code. The program can run perfectly and still give unrealistic answers, like battles lasting 39 days, so you have to check the results against real data, not just check that the code runs.
+The biggest thing I learned is how much object oriented design helps on a big project. Because `Battle` only holds two `Army` objects and asks them for their state, we could add generals, eight tech levels and custom units late in the project without rewriting the combat loop. I also learned that debugging a simulation is different from debugging normal code. The program can run perfectly and still give unrealistic answers, like battles lasting 39 days, so you have to check the results against real data, not just check that the code runs.
 
 Working with my team, I got better at splitting a project into pieces that fit together, and at using GitHub to share work between the TFP1 and TFP2 folders. I also got much better at research. Dropping our original machine learning plan halfway through felt like a setback at the time, but it pushed us toward a better, more defensible model. I now feel a lot more confident turning a real world system into code, backing up every number with a source, and adapting when the first plan doesn't work.
 
