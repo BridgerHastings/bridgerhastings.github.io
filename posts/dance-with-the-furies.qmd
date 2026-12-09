@@ -2,8 +2,17 @@
 title: "Dance With the Furies Analysis"
 date: 2026-02-25
 image: ../images/Historical-Paper-Documents-Whats-Made-Them-Last.jpg
+description: "A written analysis of Michael Neiberg's World War I history Dance With the Furies, along with Project Overtime, a short video built from archival war footage."
 ---
 
 A written analysis of *Dance With the Furies* focused on themes, historical context, and narrative structure.
 
 [Open the PDF](../images/Dance%20With%20the%20Furies%20Analysis.pdf)
+
+## Project Overtime
+
+*Project Overtime* is a short video (about 8 minutes) that I put together from archival film of the First World War and later conflicts: soldiers in the trenches, early aircraft, war cemeteries and military parades. It pairs with the essay above by showing the war through the footage of the time.
+
+{{< video ../images/project-overtime.mp4 >}}
+
+[Download the video (MP4)](../images/project-overtime.mp4)
