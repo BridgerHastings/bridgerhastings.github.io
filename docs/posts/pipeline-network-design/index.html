@@ -9,7 +9,7 @@
 <meta name="author" content="Bridger Hastings and Ella Horn">
 <meta name="dcterms.date" content="2026-12-02">
 
-<title>Crude Oil Pipeline Network Design (INEG 26103 Operations Research, Fall 2026) – Bridger Hastings</title>
+<title>Designing a Resilient Crude Oil Pipeline Network for Central Europe (INEG 26103 Operations Research, Fall 2026) – Bridger Hastings</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -71,35 +71,6 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
-
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
-</script>
 
 <link rel="stylesheet" href="../../styles.css">
 </head>
@@ -158,11 +129,12 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
-      <h1 class="title">Crude Oil Pipeline Network Design (INEG 26103 Operations Research, Fall 2026)</h1>
+      <h1 class="title">Designing a Resilient Crude Oil Pipeline Network for Central Europe (INEG 26103 Operations Research, Fall 2026)</h1>
                                 <div class="quarto-categories">
                 <div class="quarto-category">Optimization</div>
                 <div class="quarto-category">AMPL</div>
                 <div class="quarto-category">Operations Research</div>
+                <div class="quarto-category">PowerPoint</div>
               </div>
                   </div>
   </div>
@@ -199,123 +171,106 @@ window.Quarto = {
 
 
 
-<p>For the INEG 26103 Operations Research final project, Ella Horn and I designed a new crude oil pipeline network for three inland refineries in Central Europe: PCK Schwedt and TotalEnergies Leuna in Germany, and Slovnaft in Bratislava, Slovakia. All three ran mostly on Russian crude from the Druzhba pipeline until 2022. We built an optimization model that finds the cheapest network to bring crude to them from four sea ports instead: Wilhelmshaven, Rostock, Gdańsk and Trieste.</p>
-<section id="the-problem" class="level2">
-<h2 class="anchored" data-anchor-id="the-problem">The Problem</h2>
-<p>The three refineries need 29.0 million tonnes (Mt) of crude per year in total. The four ports can spare 36.6 Mt per year between them, but no single port can spare more than 10 Mt. Schwedt (11.6 Mt) and Leuna (11.4 Mt) each need more than that, so each must be supplied from at least two ports.</p>
-<p>Pipe could only be laid along 42 candidate corridors (7,839 km in total) that meet at 18 junction cities, and each corridor could get one pipe of 18, 28, 36 or 40 inches. The model had to decide which corridors to build, what size each pipe should be, and how much crude each port should send.</p>
+<p>Partner: Ella Horn</p>
+<p>For the INEG 26103 Operations Research final project, Ella Horn and I designed a new crude oil pipeline network for three inland refineries in Central Europe, PCK Schwedt and TotalEnergies Leuna in Germany and Slovnaft in Bratislava, Slovakia. All three ran mostly on Russian crude from the Druzhba pipeline until 2022. We built a fixed charge network flow model in AMPL and solved it with CPLEX to find the cheapest set of pipes that brings crude to them from four sea ports instead, Wilhelmshaven, Rostock, Gdańsk and Trieste. We then tested how sensitive the design is to our assumptions and extended the model so the network keeps working if any one port shuts down. The slides from our final presentation are below, each with a description of what we did for that part of the project.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="candidate-network.png" class="img-fluid figure-img"></p>
-<figcaption>Candidate network: 4 ports (blue squares), 3 refineries (red diamonds), 18 junction cities and 42 corridors. Line colour shows terrain, and the numbers are lengths in km.</figcaption>
+<p><img src="Slide1.png" class="img-fluid figure-img"></p>
+<figcaption>Our presentation opened with the project title and the optimal base network, so the audience could see the final answer before we explained how we reached it.</figcaption>
 </figure>
 </div>
-<p>The best design is not obvious, for three reasons:</p>
-<ul>
-<li><strong>Economies of scale.</strong> A 40 inch pipe costs about 2.2 times as much as an 18 inch pipe but carries about 5.4 times as much crude. That favours shared trunk lines, but a shared trunk is usually longer than two direct lines.</li>
-<li><strong>Port capacity.</strong> No port can supply Schwedt or Leuna on its own.</li>
-<li><strong>Terrain.</strong> Trieste is the closest port to Bratislava, but its route crosses the Alps, where building costs up to twice as much per kilometre.</li>
-</ul>
-</section>
-<section id="the-model" class="level2">
-<h2 class="anchored" data-anchor-id="the-model">The Model</h2>
-<p>We formulated the problem as a <strong>minimum cost network flow model with fixed charge (binary) build decisions</strong>. Ports are supply nodes, refineries are demand nodes and junction cities are transshipment nodes. The objective minimizes total construction cost:</p>
-<p><span class="math display">\[\min z = \sum_{(i,j)\in E}\sum_{k\in K} c_{ijk}\, y_{ijk}\]</span></p>
-<p>where <span class="math inline">\(y_{ijk} = 1\)</span> if corridor <span class="math inline">\((i,j)\)</span> is built with pipe size <span class="math inline">\(k\)</span>. The constraints keep each port within its spare capacity, deliver exactly each refinery’s demand, balance flow at every junction, and limit the flow in each corridor to the capacity of the pipe built there (no pipe means no flow). The build cost is <span class="math inline">\(c_{ijk} = 0.070 \times D_k \times \tau_{ij} \times l_{ij}\)</span> M€, which is diameter × terrain factor × length.</p>
-<p>Pipe capacities and costs came from real European pipelines of each size, such as the Adria Wien Pipeline (18 in) and the Transalpine Pipeline (40 in). The cost of €70,000 per inch per km falls between two recent German pipelines, OPAL and EUGAL. We wrote the model in <strong>AMPL</strong> and solved all 12 models in the study to proven optimality with <strong>CPLEX 22.2</strong> in Google Colab. The base model has 168 binary variables, 84 flow variables and 109 constraints.</p>
-</section>
-<section id="results" class="level2">
-<h2 class="anchored" data-anchor-id="results">Results</h2>
-<p>The cheapest network costs <strong>2,520 M€</strong> and builds 11 pipes, <strong>all 18 inches</strong>, 1,801 km in total. No single flow exceeds the 8.0 Mt/yr an 18 inch pipe carries. The ports that feed Schwedt also lie in different directions, so merging them into one large trunk would need a long detour.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="base-case-network.png" class="img-fluid figure-img"></p>
-<figcaption>Optimal base case network (2,520 M€). Schwedt is fed from Rostock and Gdańsk and passes crude on to Leuna through Berlin. Bratislava is fed from Trieste.</figcaption>
+<p><img src="Slide2.png" class="img-fluid figure-img"></p>
+<figcaption>We started by defining the problem. The three refineries need 29.0 Mt of crude per year, and the four ports can spare 36.6 Mt per year between them. We collected refinery demand from nameplate capacity and spare port capacity from terminal and pipeline reports, then laid the two side by side. Schwedt and Leuna each need more crude than any one port can spare, so each must be fed from at least two ports, and losing any one port leaves less crude than the refineries need.</figcaption>
 </figure>
 </div>
-<p>We then tested how sensitive the design is to our assumptions:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Test</th>
-<th>Cost (M€)</th>
-<th>Change from base</th>
-<th>Network</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Base case</td>
-<td>2,520</td>
-<td></td>
-<td>11 pipes, all 18 in</td>
-</tr>
-<tr class="even">
-<td>Dedicated lines (no sharing)</td>
-<td>2,639</td>
-<td>+4.7%</td>
-<td>Different</td>
-</tr>
-<tr class="odd">
-<td>Low build cost (0.55×)</td>
-<td>1,386</td>
-<td>−45%</td>
-<td>Same</td>
-</tr>
-<tr class="even">
-<td>High build cost (1.55×)</td>
-<td>3,907</td>
-<td>+55%</td>
-<td>Same</td>
-</tr>
-<tr class="odd">
-<td>Gdańsk expansion delayed</td>
-<td>3,548</td>
-<td>+41%</td>
-<td>Different</td>
-</tr>
-<tr class="even">
-<td>Terrain effect halved / 1.5×</td>
-<td>2,395 / 2,646</td>
-<td>±5%</td>
-<td>Same</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li>Sharing pipes between refineries saves <strong>119 M€</strong> compared with giving each refinery its own lines.</li>
-<li>The design does not change when cost or terrain change. The most important assumption is <strong>Gdańsk’s capacity</strong>: if its new berth is delayed, cost rises 41%.</li>
-</ul>
-</section>
-<section id="extension-surviving-a-port-shutdown" class="level2">
-<h2 class="anchored" data-anchor-id="extension-surviving-a-port-shutdown">Extension: Surviving a Port Shutdown</h2>
-<p>In the base network, Bratislava is connected only to Trieste, so a strike, accident or storm there would cut it off completely. We extended the model so that <strong>one set of pipes, built once,</strong> must still carry a workable flow in every situation: all ports open, or any one port closed. Each situation gets its own flow variables. Closing a port leaves at most 28.0 Mt/yr against 29.0 Mt/yr of demand, so every refinery gets the same share (91.7% to 96.6% of its demand).</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="port-shutdown-designs.png" class="img-fluid figure-img"></p>
-<figcaption>Designs that cover each port closure, and the fully resilient network (f). Orange lines are 28 inch pipes.</figcaption>
+<p><img src="Slide3.png" class="img-fluid figure-img"></p>
+<figcaption>Next we mapped where pipe could be built. We chose 18 junction cities and drew 42 candidate corridors between them, 7,839 km in total. Each corridor’s length is the straight line distance times 1.15 to allow for detours, and the line colour shows the terrain, which raises the cost by up to 2.0 times on the steepest Alpine routes. Every corridor could get one pipe of 18, 28, 36 or 40 inches.</figcaption>
 </figure>
 </div>
-<p>The fully resilient network costs <strong>4,593 M€</strong>, 82% more than the base case but only 250 M€ more than covering a Rostock closure alone. It joins the two separate systems of the base case into one network, so every refinery is connected to all four ports. A Vienna to Leuna route lets crude flow north or south, depending on which port is closed.</p>
-</section>
-<section id="key-takeaways" class="level2">
-<h2 class="anchored" data-anchor-id="key-takeaways">Key Takeaways</h2>
-<ol type="1">
-<li>The cheapest network costs 2,520 M€ and uses only 18 inch pipes, because no single flow needs more.</li>
-<li>Sharing pipes saves 119 M€ over dedicated lines, and the design holds when cost or terrain changes.</li>
-<li>Gdańsk capacity matters most. A delayed expansion raises cost 41%.</li>
-<li>Full protection against any one port closure costs 82% more, only 250 M€ above protecting against Rostock alone.</li>
-</ol>
-</section>
-<section id="references" class="level2">
-<h2 class="anchored" data-anchor-id="references">References</h2>
-<ol type="1">
-<li>Brimberg, J., Hansen, P., Lin, K. W., Mladenović, N., &amp; Breton, M. (2003). An oil pipeline design problem. <em>Operations Research</em>, 51(2), 228–239.</li>
-<li>Magnanti, T. L., &amp; Wong, R. T. (1984). Network design and transportation planning. <em>Transportation Science</em>, 18(1), 1–55.</li>
-</ol>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Slide4.png" class="img-fluid figure-img"></p>
+<figcaption>To show why the best design is not obvious, we graphed the build cost per km for each Mt per year of capacity for every pipe size. A 40 inch pipe costs 2.2 times as much as an 18 inch pipe but carries 5.4 times the crude, so large shared trunk lines are cheaper per tonne. A shared trunk is usually longer than two direct lines, though, and Trieste, the closest port to Bratislava, has to cross the Alps.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Slide5.png" class="img-fluid figure-img"></p>
+<figcaption>We formulated the problem as a fixed charge network flow model. The binary variable y decides whether each corridor is built and with which pipe size, and the flow variable x decides how much crude moves along it. The objective minimizes total construction cost, and the constraints keep each port within its spare capacity, deliver exactly each refinery’s demand, balance the flow at every junction, allow flow only where a pipe is built and allow at most one pipe size per corridor. The build cost of each pipe is 0.070 times its diameter times the terrain factor times the corridor length, in M€.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Slide6.png" class="img-fluid figure-img"></p>
+<figcaption>We based the pipe data on real European pipelines of each size. Our cost of €70,000 per inch per km falls between two recent German pipelines, OPAL at about €39,000 and EUGAL at over €100,000, and we retested it at 0.55 and 1.55 times that value. Port capacity came from terminal and pipeline reports and refinery demand from nameplate capacity. The spare capacity at Wilhelmshaven is not published, so we flagged our value of 10 Mt per year as an assumption.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Slide7.png" class="img-fluid figure-img"></p>
+<figcaption>We wrote the model in AMPL as a data file, a model file and a run file that holds every test as its own block of code, and ran it in Google Colab with the amplpy package. CPLEX 22.2 solved all 12 models in the study to proven optimality with a gap of zero. The base model has 168 binary build variables, 84 flow variables and 109 constraints, and the full solver output is saved in analysis_output.txt.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Slide8.png" class="img-fluid figure-img"></p>
+<figcaption>The cheapest network costs 2,520 M€ and builds 11 pipes, all 18 inches and 1,801 km in total. It forms two separate systems, one from Trieste to Bratislava and one that connects everything else. No single flow exceeds the 8.0 Mt per year an 18 inch pipe carries, and the ports that feed Schwedt lie in different directions, so a large shared trunk would need a long detour.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Slide9.png" class="img-fluid figure-img"></p>
+<figcaption>We tested how sensitive the design is by rerunning the model with different build costs, terrain effects and port capacities, then graphed the cost of each result. Changing the cost scale or the terrain effect kept the same 11 pipes, because scaling multiplies every cost by the same number and terrain moves the cost by only about 5%. A delayed expansion of the Gdańsk terminal raised the cost 41%, since the Rostock and Wilhelmshaven lines grow to 28 inches and Trieste crude has to be routed north to Leuna. That makes Gdańsk capacity our most important data assumption.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Slide10.png" class="img-fluid figure-img"></p>
+<figcaption>To measure the value of sharing pipes, we built a benchmark that gives every refinery its own copy of the build and flow variables, so no pipe can be shared even though the ports still are. The dedicated lines cost 2,639 M€, which is 119 M€ or 4.7% more than our shared network. Without sharing, Leuna cannot take Rostock and Gdańsk crude through Schwedt, so it needs its own 28 inch trunk from Hamburg.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Slide11.png" class="img-fluid figure-img"></p>
+<figcaption>For our extension we made the network survive a port shutdown. We added a set of situations, with all ports open or any one port closed, gave each situation its own flow variables and set the closed port’s capacity to zero in its own situation, while one set of pipes is built once for all of them. Closing a port leaves at most 28.0 Mt per year, so the open ports run at full capacity and every refinery gets the same share of its demand, from 91.7% with Wilhelmshaven closed to 96.6% with Trieste closed.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Slide12.png" class="img-fluid figure-img"></p>
+<figcaption>We solved the extended model once for each port closure and once for all of them together, then placed each design’s map next to a bar chart of its cost. Covering every closure costs 4,593 M€, which is 82% more than the base case but only 250 M€ more than covering a Rostock closure alone. Each single port design also works with all ports open, and the orange lines on the maps are 28 inch pipes.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Slide13.png" class="img-fluid figure-img"></p>
+<figcaption>Comparing the base and resilient maps shows what the extra cost buys. In the base network Bratislava is connected only to Trieste, so a Trieste shutdown would leave it with nothing. Planning for any one closure joins the two separate systems into one network, and the Vienna to Leuna route lets crude flow north or south depending on which port is closed.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Slide14.png" class="img-fluid figure-img"></p>
+<figcaption>We used AI as a tool throughout the project and documented how. It screened news, government and pipeline sources for data, turned our formulation into AMPL code and fixed errors, and suggested the layout of our report and slides. We compared every number with the solver output and corrected four AI errors. AI also pointed out that any port closure leaves less crude than demand, which led to our equal share rule and to measuring the tradeoff between cost and protection.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Slide15.png" class="img-fluid figure-img"></p>
+<figcaption>Our model builds on Brimberg et al.&nbsp;(2003) on oil pipeline design and Magnanti and Wong (1984) on network design, and our data comes from news, government and pipeline reports on the ports, refineries and pipeline costs. The full reference list with links is in our project report.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Slide16.png" class="img-fluid figure-img"></p>
+<figcaption>We closed with four takeaways. The cheapest network costs 2,520 M€ and uses only 18 inch pipes, sharing pipes saves 119 M€ over dedicated lines, Gdańsk capacity is the assumption that matters most, and full protection against any one port closure costs 82% more, only 250 M€ above protecting against Rostock alone.</figcaption>
+</figure>
+</div>
 
 
-</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
