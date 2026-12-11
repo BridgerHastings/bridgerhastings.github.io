@@ -7,7 +7,7 @@ image: "base-case-network.png"
 description: "An AMPL and CPLEX model that designs the cheapest crude oil pipeline network for three Central European refineries and keeps it working if any one sea port shuts down."
 ---
 
-Partner: Ella Horn
+Partner: [Ella Horn](https://ellaghorn.github.io/) ([her page for this project](https://ellaghorn.github.io/posts/Pipeline%20Network%20Final%20Project/))
 
 For the INEG 26103 Operations Research final project, Ella Horn and I designed a new crude oil pipeline network for three inland refineries in Central Europe, PCK Schwedt and TotalEnergies Leuna in Germany and Slovnaft in Bratislava, Slovakia. All three ran mostly on Russian crude from the Druzhba pipeline until 2022. We built a fixed charge network flow model in AMPL and solved it with CPLEX to find the cheapest set of pipes that brings crude to them from four sea ports instead, Wilhelmshaven, Rostock, Gdańsk and Trieste. We then tested how sensitive the design is to our assumptions and extended the model so the network keeps working if any one port shuts down. The slides from our final presentation are below, each with a description of what we did for that part of the project.
 
