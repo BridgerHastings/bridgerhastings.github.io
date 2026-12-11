@@ -4,6 +4,7 @@ author: "Bridger Hastings and Ella Horn"
 date: "2026-12-02"
 categories: [Optimization, AMPL, Operations Research, PowerPoint]
 image: "base-case-network.png"
+description: "An AMPL and CPLEX optimization model that designs the cheapest crude oil pipeline network for three Central European refineries cut off from Russian crude, and keeps it working if any one sea port shuts down."
 ---
 
 Partner: Ella Horn
